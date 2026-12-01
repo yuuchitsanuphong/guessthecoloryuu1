@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Color</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{touch-action:manipulation;font-family:'Kanit',sans-serif;height:100dvh;color:#1f2340;background:linear-gradient(120deg,#ffe4ec,#fff3c4,#d9f7e8,#d6ecff,#ece0ff,#ffe4ec);background-size:400% 400%;animation:bg 18s ease infinite;overflow-x:hidden}
+@keyframes bg{50%{background-position:100% 50%}}
+.blob{position:fixed;border-radius:50%;filter:blur(50px);opacity:.55;z-index:0;animation:float 14s ease-in-out infinite;pointer-events:none}
+@keyframes float{50%{transform:translate(40px,-60px) scale(1.2)}}
+#app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:12px;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+#app>*{animation:up .55s cubic-bezier(.2,.9,.3,1.3) backwards}
+#app>*:nth-child(2){animation-delay:.08s}#app>*:nth-child(3){animation-delay:.16s}#app>*:nth-child(4){animation-delay:.24s}#app>*:nth-child(5){animation-delay:.32s}
+@keyframes up{from{opacity:0;transform:translateY(30px) scale(.95)}}
+h1{font-size:clamp(2.4rem,9vw,4.6rem);font-weight:800;line-height:1.05;letter-spacing:1px;background:linear-gradient(90deg,#ff5f6d,#ffb300,#22c55e,#06b6d4,#8b5cf6,#ec4899,#ff5f6d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .6s backwards,shine 5s linear infinite;filter:drop-shadow(0 4px 0 rgba(255,255,255,.9))}
+@keyframes shine{to{background-position:300% 0}}
+h2{font-size:clamp(1.4rem,5vw,2.2rem);font-weight:800;color:#3b1f8f}
+p.sub{color:#5b5f87}
+.card{background:rgba(255,255,255,.88);border:3px solid #fff;backdrop-filter:blur(10px);border-radius:28px;padding:22px;width:100%;max-width:640px;box-shadow:0 12px 40px rgba(139,92,246,.25),0 4px 0 rgba(255,255,255,.8) inset}
+.btn{font:inherit;font-weight:800;font-size:1.2rem;border:0;border-radius:18px;padding:13px 36px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff5f6d,#ff9a3c);box-shadow:0 6px 0 #c2410c,0 12px 24px rgba(255,95,109,.4);transition:.15s;animation:wob 2.6s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c2410c}
+.btn.alt{background:#fff;color:#5b21b6;box-shadow:0 4px 0 #ddd6fe;animation:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;animation:none}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{font:inherit;font-weight:800;font-size:1.4rem;width:58px;height:58px;border-radius:50%;border:3px solid #e9d5ff;background:#fff;color:#6d28d9;cursor:pointer;transition:.2s;box-shadow:0 4px 0 #e9d5ff}
+.chip:active{transform:scale(.9)}.pickrow:active{transform:scale(.97)}.pw:active:not(:disabled){transform:scale(.92)}
+.pw.go{border-color:#8b5cf6;box-shadow:0 10px 18px rgba(139,92,246,.35)}.pw.go svg{animation:hop .35s ease 1}
+.pickrow.go{animation:tap .35s}@keyframes tap{50%{transform:scale(1.06);background:#ede9fe}}
+.chip.on{background:linear-gradient(135deg,#ff5f6d,#8b5cf6);color:#fff;border-color:#fff;transform:scale(1.18);box-shadow:0 8px 20px rgba(139,92,246,.5)}
+input.name{font:inherit;font-size:1.1rem;padding:11px 14px;border-radius:14px;border:3px solid #e9d5ff;background:#fff;color:#1f2340;text-align:center;width:100%;max-width:300px;outline:0}
+input.name:focus{border-color:#8b5cf6}
+.pawns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pw{font:inherit;color:#1f2340;background:#fff;border:3px solid #f3e8ff;border-radius:16px;padding:6px 2px;cursor:pointer;transition:.2s}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.pw:disabled{opacity:.2;cursor:not-allowed}
+.pw small{display:block;font-size:.8rem;font-weight:600}
+.who{display:inline-flex;align-items:center;gap:10px;justify-content:center;font-size:1.3rem;font-weight:800}
+.big{font-size:clamp(1.6rem,6vw,2.6rem);font-weight:800;color:#3b1f8f}
+.card .big{color:#1f2340}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:#faf5ff;border:2px solid #f3e8ff;text-align:left}
+.row .nm{flex:1;font-weight:600}
+.pickrow{cursor:pointer;font:inherit;color:#1f2340;width:100%;transition:.2s}
+.wrap{border-radius:16px;background:#0d0d14;padding:4px;border:3px solid #fff}
+.board{display:grid;gap:2px;--s:10px}
+.lb{color:#bbb;font-size:calc(var(--s)*.5);font-weight:600;display:flex;align-items:center;justify-content:center}
+.cell{width:var(--s);height:var(--s);border-radius:15%;position:relative;display:flex;align-items:center;justify-content:center}
+.cell.click{cursor:pointer}
+.cell.f3{outline:3px solid #fff;z-index:3;box-shadow:0 0 14px #fff}
+.cell.f5{outline:2px dashed rgba(255,255,255,.7);z-index:2}
+.cell.tg{outline:4px solid #fff;z-index:4;animation:pulse 1s infinite}
+.cell.sel{outline:3px solid #facc15;z-index:5}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,255,255,.6)}}
+
+.cell svg{width:80%;height:80%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.cell.sel svg{animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-30px) scale(1.6);opacity:0}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;width:100%}
+.modal{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;z-index:99;padding:0 12px 12px;pointer-events:none}
+.modal .card{pointer-events:auto;max-width:520px;padding:14px 18px;border-radius:26px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 -6px 30px rgba(139,92,246,.35),0 12px 40px rgba(139,92,246,.25);animation:sheet .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sheet{from{transform:translateY(120%)}}
+.modal .card .big{font-size:1.5rem}
+.modal .card svg{width:34px;height:auto}
+.modal .card .btn{padding:9px 28px;font-size:1.1rem}
+.swatch{width:150px;height:150px;border-radius:32px;border:5px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .5s}
+.pts{color:#e11d48;font-weight:800}
+.medal{font-size:1.8rem}
+.card svg{animation:hop 1.4s ease-in-out infinite}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px}
+tr+tr td{border-top:1px solid #f3e8ff}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:100;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.full{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:6px;padding:8px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding-right:50px;min-height:44px}
+.top .btn{padding:8px 22px;font-size:1.05rem;animation:none}
+.hint{color:#5b5f87;font-size:.95rem}
+.bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#fs{position:fixed;top:8px;right:8px;z-index:200;width:42px;height:42px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(139,92,246,.5);padding:0}
+#fs svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pos{color:#16a34a;font-weight:800}.zero{color:#dc2626;font-weight:800}.tot{color:#000;font-weight:800}
+@media(max-height:760px){#app{gap:10px}.row{padding:4px 12px}.card{padding:14px}.list{gap:5px}}
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button:focus,button:focus-visible,.cell:focus{outline:none}
+</style>
+</head>
+<body>
+<div class="blob" style="width:320px;height:320px;background:#ff9ec4;top:-80px;left:-80px"></div><div class="blob" style="width:380px;height:380px;background:#8fd3ff;bottom:-100px;right:-100px;animation-delay:-5s"></div><div class="blob" style="width:260px;height:260px;background:#fff08a;top:45%;left:60%;animation-delay:-9s"></div>
+<div id="app"></div>
+<script>
+const R=16,C=30,LET='ABCDEFGHIJKLMNOP';
+const PAWNS=[['แดง','#e53935'],['ส้ม','#fb8c00'],['เหลือง','#fdd835'],['เขียว','#43a047'],['ฟ้า','#29b6f6'],['น้ำเงิน','#1e40af'],['ม่วง','#8e24aa'],['ชมพู','#f48fb1'],['ขาว','#f5f5f5'],['ดำ','#212121']];
+const $=s=>document.querySelector(s),app=$('#app');
+let S={};
+
+/* ---------- colour grid (sampled from the real board) ---------- */
+const HEX="602b106b2715762217841e19941e1e9f1c21ae2024c52028e01f26ec1f27ec2024ed1d28ec1f30ed1e3ceb1e47e61b53e31567e01072d70e83d21b8cc8278fbb2f90b33392a738949e37939339968c3d97843d977b3e9673419a864b1f92461f9b4021ae4025ba3926c62d27d52927e52126ed2626ed2a2cee2a33ec273bec2142eb234fec1f5fec186eec147ce7148bd92d90cd3995bd3e95b43f97a93c959f3f98973f968c3e97853e987c3d97703f97693c97a46128ad5926ba5927c34e28ce4828d53f26e03a27ea3325ed382cef3b3ff03f4cef3d52ef3b5eec3366ed3279ed2e87e83593da4499c9499abb4b9bb1499ba6489a9f459a9444998c4399853e97793d98703e97663a955c2f91c98128d87f27db7527e77825e66926e85e25f05e2af05731f04e3cf05652ee5d66f05b6af05770f0527fef508df04e9cdd56a0cd57a0bc5da4b557a0a555a09c4e9e944d9b8b4a9b8244997b41976f3d97663895583493472f89e69c24ef9820f8931ff78c1ef58524f3782bf2783cf06d43f27053f27667f17571f3757ef2768aef6f94ef68a2e66faad472abc670adb971aead66ac9c5fa69259a48d54a28550a179489c6e469d643e98583493492f8e322f83fbb316fbb11ff9ab2afaaa38f9a73ff9a44df69655f58e5ef58862f48873f58e82f58f90f58e9cf38ca3f287b6e08cbbd08bbbc68bbdb983baa97ab59c74b39168ac865ea67b59a57352a0634a9c5a43984b349237308b2f2c77fbbf17fcbf26fbb62afbb438fcba5cf9ab56faaa64f8a46df8a27af89f85f79e94f79e9af69da6f49aa9f39dc2e2a4c9d1a6cdd0add1b597c6a78ac09a82bc8b77b6816db27164ac685da95a55a54f4b9e42439b323893303184fbcf19ffcd28ffc830fec841ffc74cfbbd56fcbb61fbb86bfab379f9ae81f9ae8ef8b19df4b5acf1b5b5ecb6c6d9b6d6cdb7d8c9bddcb5aad3a79fce9794c98489c3757dbb6a75b75c6ab15361aa4759a53d50a12e469a253d93fdde0efbdb26fbda35fcd842fcdd4efcd657fcd961fcd86af5db7bf1df90eddd9de8e1b3e0dfc1d9e1cad2e0d3c9dde4c3d9f0c1d8f1a4c7ea98b9e089abd978a1d57393cc6585c25779b84c6eb44263ac3a5aaa3250a228489bf8ec23f8e927f8e934f6ed4af7ed50f9ee60f6ef6dedeb84e6e98cdee89dd8e8aed4e6bed1e8cccee5d1c7e6d6bce4e4b4e1f0b3e3f69edbf288d5f57ec6ee71b5e464a7dc5c97cf518cc7497dbf416eb63964b0375cab3152a3f2e93ff4ec42f4ec4af4ea54f0eb5cece86ae5e87ddfe783d7e384c9e08cbddc97b4d9a3b4dbaeb1dab8afdbc2aeddd5a9dbdfa8dde098d8e68ad4ec73cff464c9f361bce95ba9da539cd64688c73e7cc03b6eb53865af365cacefea23ede92cebe635e8e73fe4e745dde153d1de62c1da6ab1d56da7d2759fcf7f97ce8993cd988ecc9a90cea58cd0b08dcfbf8ed1c583cfca78ccd26acbda57c6df3ac5ee3dbaec3caae23b99d54088c63779bd3b6eb53466b1dee227dae029d7de31d0dd35cada43b6d545afd14d9fcc5292c95886c76078c26771c1706ec17d6bc2836cc28970c59470c49e76c6a777c6ac6bc6b261c4bc53c3c246c4cf32c1db18b9e31da9e22c9bd83a8dcd2f7dc22d73b8c4d62ebdd42fb4d335a9cf3aa0cc3894c93f7fc34178bf426cbe465db44552b3464eb24f47b75849b86850ba7256bb7a5bbd7e5dbe875fc08b5ebe915bc09c50bfa946bfb338bec22dc0cf14b8d60eaedc1ca4de2094d22583c69dc43a98c33c95c03d87bf4080bb416cb24361b04655a7474fa5463e9d47369b4730a24827aa492ab14a2fb45435b45c42b66345b86e49ba6f54bb7651bc844bbb9049bd9e3fbda830bdb529bec61cbdd20ab2d405a7db179ed87aa44176a8406ea54362a24257a5474ba0454199453894452790441d8943138a43109045139b4916a04a1aab4a20b04c31b24934b45839b45c40b66442b86e3ab87b31b98b2cb89523baa11cb9ac1ebbba05bdca03b6d60fb0de".match(/.{6}/g).map(x=>'#'+x);
+const col=(r,c)=>HEX[r*C+c];
+const gry=(r,c)=>{const h=HEX[r*C+c],R_=parseInt(h.substr(1,2),16),G=parseInt(h.substr(3,2),16),B=parseInt(h.substr(5,2),16);const y=Math.round(.299*R_+.587*G+.114*B);return `rgb(${y},${y},${y})`};
+const coord=(r,c)=>LET[r]+(c+1);
+
+const pawn=(color,w=40)=>`<svg viewBox="0 0 40 56" width="${w}" height="${w*1.4}"><g fill="${color}" stroke="#000" stroke-opacity=".6" stroke-width="2"><circle cx="20" cy="12" r="9"/><path d="M12 24h16l-3 6h-10z"/><path d="M14 30h12c0 8 4 14 6 18H8c2-4 6-10 6-18z"/><rect x="5" y="48" width="30" height="7" rx="3"/></g></svg>`;
+const who=p=>`<span class="who">${pawn(p.color,28)}<span>${p.name}</span></span>`;
+
+/* ---------- board ---------- */
+function board(o={}){
+  const T=innerHeight>innerWidth; // portrait: rotate board so it fills the screen
+  const nr=T?C:R,nc=T?R:C;
+  const w=document.createElement('div');w.className='wrap';
+  const b=document.createElement('div');b.className='board';b.dataset.t=T?1:0;
+  b.style.gridTemplateColumns=`repeat(${nc+2},var(--s))`;b.style.gridTemplateRows=`repeat(${nr+2},var(--s))`;
+  const lab=(t,gr,gc)=>{const d=document.createElement('div');d.className='lb';d.textContent=t;d.style.gridRow=gr;d.style.gridColumn=gc;b.appendChild(d)};
+  for(let c=0;c<C;c++){ if(T){lab(c+1,c+2,1);lab(c+1,c+2,nc+2)}else{lab(c+1,1,c+2);lab(c+1,nr+2,c+2)} }
+  for(let r=0;r<R;r++){ if(T){lab(LET[r],1,r+2);lab(LET[r],nr+2,r+2)}else{lab(LET[r],r+2,1);lab(LET[r],r+2,nc+2)} }
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const d=document.createElement('div');d.className='cell';
+    d.style.gridRow=(T?c:r)+2;d.style.gridColumn=(T?r:c)+2;
+    const isT=o.target&&o.target.r==r&&o.target.c==c;
+    d.style.background=(o.gray&&!isT)?gry(r,c):col(r,c);
+    if(isT&&(o.gray||o.reveal))d.classList.add('tg');
+    if(o.reveal){const dd=Math.max(Math.abs(r-o.target.r),Math.abs(c-o.target.c));if(dd==1)d.classList.add('f3');if(dd==2)d.classList.add('f5');}
+    const pl=(o.pawns||[]).find(p=>p.r==r&&p.c==c);
+    if(pl)d.innerHTML=pawn(S.players[pl.p].color);
+    else if(o.sel&&o.sel.r==r&&o.sel.c==c){d.classList.add('sel');d.innerHTML=pawn(o.selColor)}
+    if(o.onCell&&!pl){d.classList.add('click');d.onclick=()=>o.onCell(r,c,d)}
+    b.appendChild(d);
+  }
+  w.appendChild(b);return w;
+}
+function fit(){
+  const bd=$('#bd'),b=bd&&bd.querySelector('.board');if(!b)return;
+  const T=b.dataset.t=='1',nc=(T?R:C)+2,nr=(T?C:R)+2;
+  const s=Math.floor(Math.min((bd.clientWidth-14-2*(nc-1))/nc,(bd.clientHeight-14-2*(nr-1))/nr));
+  b.style.setProperty('--s',Math.max(8,s)+'px');
+}
+function layout(){show(`<div class="full"><div class="top" id="top"></div><div class="bd" id="bd"></div></div>`)}
+function mount(o){const bd=$('#bd');bd.innerHTML='';bd.appendChild(board(o));fit();S.selEl=bd.querySelector('.cell.sel')}
+function modal(html,cb,label='ตกลง'){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card">${html}<button class="btn">${label}</button></div>`;
+  m.querySelector('button').onclick=()=>{m.remove();cb&&cb()};
+  document.body.appendChild(m);
+}
+
+function show(html){S.re=null;app.innerHTML=html}
+
+/* ---------- screens ---------- */
+function setup(){
+  S={n:4,players:[]};
+  show(`<h1>GUESS<br>THE COLOR</h1><p class="sub">บอร์ดเกมทายสี</p>
+  <div class="card"><h2>จำนวนผู้เล่น</h2><br><div class="chips" id="chips"></div><br><button class="btn" id="go">เริ่ม</button></div>`);
+  const ch=$('#chips');
+  for(let i=3;i<=10;i++){const b=document.createElement('button');b.className='chip'+(i==S.n?' on':'');b.textContent=i;
+    b.onclick=()=>{S.n=i;[...ch.children].forEach(x=>x.classList.toggle('on',x==b))};ch.appendChild(b)}
+  $('#go').onclick=()=>pick(0);
+}
+function pick(i){
+  if(i>=S.n)return chooseHinter();
+  const taken=S.players.map(p=>p.color);let chosen=null;
+  show(`<h2>ผู้เล่นคนที่ ${i+1} จาก ${S.n}</h2><p class="sub">ใส่ชื่อ (ไม่ใส่ก็ได้) แล้วเลือกตัวละครของคุณ จำสีไว้ให้ดี !</p>
+  <div class="card"><input class="name" id="nm" placeholder="ผู้เล่น ${i+1}" maxlength="14"><br><br><div class="pawns" id="pw"></div></div>
+  <button class="btn" id="ok" disabled>ยืนยัน</button>`);
+  PAWNS.forEach(([n,c])=>{const b=document.createElement('button');b.className='pw';b.disabled=taken.includes(c);
+    b.innerHTML=pawn(c,36)+`<small>${n}</small>`;
+    b.onclick=()=>{document.querySelectorAll('.pw').forEach(x=>x.classList.remove('go'));void b.offsetWidth;b.classList.add('go');chosen=[n,c];$('#ok').disabled=false};
+    $('#pw').appendChild(b)});
+  $('#ok').onclick=()=>{if(!chosen||S.busy)return;S.busy=1;const nm=$('#nm').value.trim()||('ผู้เล่น '+(i+1));
+    setTimeout(()=>{S.busy=0;S.players.push({name:nm,color:chosen[1],cn:chosen[0],score:0});pick(i+1)},150)};
+}
+
+function chooseHinter(){
+  show(`<h2>เลือกผู้ใบ้คนแรก</h2><p class="sub">หลังจากนั้นจะหมุนเวียนตามลำดับจนครบทุกคน</p><div class="card list" id="l"></div>`);
+  S.players.forEach((p,i)=>{const b=document.createElement('button');b.className='row pickrow';b.innerHTML=pawn(p.color,26)+`<span class="nm">${p.name}</span>`;
+    b.onclick=()=>{if(S.busy)return;S.busy=1;b.classList.add('go');setTimeout(()=>{S.busy=0;S.first=i;S.round=0;startRound()},350)};$('#l').appendChild(b)});
+}
+function startRound(){
+  S.hinter=(S.first+S.round)%S.n;
+  S.target={r:1+Math.floor(Math.random()*(R-2)),c:1+Math.floor(Math.random()*(C-2))};
+  S.pawns=[];S.t=0;S.c2=0;S.sel=null;
+  const g=[];for(let k=1;k<=2;k++)for(let j=1;j<S.n;j++)g.push({p:(S.hinter+j)%S.n,k});
+  S.seq=g;
+  const H=S.players[S.hinter];
+  show(`<p class="sub">รอบที่ ${S.round+1} / ${S.n}</p><h2>ผู้ใบ้คือ</h2>
+  <div class="card"><div style="display:flex;justify-content:center">${pawn(H.color,70)}</div><div class="big">${H.name}</div></div>
+  <div class="big">ผู้ทายทุกท่านหลับตาลง 😴</div><button class="btn" id="b">พร้อมแล้ว</button>`);
+  $('#b').onclick=seeColor;
+}
+function seeColor(){
+  const T=S.target;layout();S.re=seeColor;
+  $('#top').innerHTML=`<span class="who">สีที่ต้องใบ้ ตำแหน่ง ${coord(T.r,T.c)}</span><button class="btn" id="b">รับทราบ</button>`;
+  mount({gray:true,target:T});
+  $('#b').onclick=()=>{
+    show(`<div class="big">บอกให้ทุกท่านลืมตา 👀</div><p style="color:#000;font-size:1.15rem;margin-top:-6px">ให้คำใบ้ที่ 1</p><button class="btn" id="b">เริ่มเกม</button>`);
+    $('#b').onclick=place;
+  };
+}
+function place(){layout();turn()}
+function clue2(){
+  const H=S.players[S.hinter];
+  show(`<div class="card"><div class="big">✅ ใบ้ครั้งที่ 1 จบแล้ว</div><br><div class="who">${pawn(H.color,28)}<span>${H.name}</span></div><p class="sub">ให้คำใบ้ครั้งที่ 2 แล้วกดปุ่มด้านล่าง</p></div><button class="btn" id="b">ใบ้ครั้งที่ 2 เสร็จแล้ว</button>`);
+  $('#b').onclick=place;
+}
+function turn(){
+  if(S.t<S.seq.length&&S.seq[S.t].k==2&&!S.c2){S.c2=1;S.sel=null;return clue2()}
+  S.re=turn;const top=$('#top');
+  if(S.t>=S.seq.length){
+    top.innerHTML=`<span class="who">ทายครบทุกคนแล้ว</span><button class="btn" id="b">🎯 เฉลย (ผู้ใบ้กด)</button>`;
+    mount({pawns:S.pawns});$('#b').onclick=reveal;return;
+  }
+  const s=S.seq[S.t],P=S.players[s.p];
+  top.innerHTML=who(P)+`<span class="hint">แตะเลือกช่อง · แตะช่องเดิมอีกครั้งเพื่อวาง</span>`;
+  mount({pawns:S.pawns,sel:S.sel,selColor:P.color,onCell:(r,c,d)=>{
+    if(S.sel&&S.sel.r==r&&S.sel.c==c){S.pawns.push({p:s.p,r,c,k:s.k});S.t++;S.sel=null;turn();return}
+    if(S.selEl){S.selEl.classList.remove('sel');S.selEl.innerHTML=''}
+    S.sel={r,c};S.selEl=d;d.classList.add('sel');d.innerHTML=pawn(P.color);
+  }});
+}
+function reveal(){
+  const T=S.target;let hp=0;S.rows=[];
+  S.pawns.forEach(w=>{
+    const d=Math.max(Math.abs(w.r-T.r),Math.abs(w.c-T.c));
+    const pt=d==0?3:d==1?2:d==2?1:0;
+    S.players[w.p].score+=pt;if(d<=1)hp++;
+    S.rows.push({w,pt});
+  });
+  S.hp=Math.min(hp,9);S.players[S.hinter].score+=S.hp;
+  showReveal();
+}
+function showReveal(){
+  const T=S.target;layout();S.re=showReveal;
+  $('#top').innerHTML=`<span class="who">เฉลย ! สีที่ถูกคือ ${coord(T.r,T.c)}</span><button class="btn" id="b">ดูคะแนน ➜</button>`;
+  mount({pawns:S.pawns,target:T,reveal:true});
+  $('#b').onclick=scoreScreen;
+}
+function scoreScreen(){
+  const H=S.hinter;
+  show(`<h2>คะแนนรอบนี้</h2><div class="card"><table id="t"></table></div><button class="btn" id="n">${S.round+1>=S.n?'ดูสรุปคะแนน 🏆':'รอบถัดไป ➜'}</button>`);
+  const g=S.players.map(()=>0);
+  S.rows.forEach(({w,pt})=>g[w.p]+=pt);g[H]+=S.hp;
+  let h=`<tr><th></th><th style="text-align:left">ผู้เล่น</th><th>รอบนี้</th><th>รวม</th></tr>`;
+  S.players.forEach((P,i)=>{h+=`<tr><td>${pawn(P.color,20)}</td><td style="text-align:left">${P.name}</td><td class="${g[i]>0?'pos':'zero'}">${g[i]>0?'+':''}${g[i]}</td><td class="tot">${P.score}</td></tr>`});
+  $('#t').innerHTML=h;
+  $('#n').onclick=()=>{S.round++;S.round>=S.n?final():startRound()};
+}
+function confetti(){for(let i=0;i<90;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=`hsl(${Math.random()*360} 90% 60%)`;d.style.animationDuration=2+Math.random()*3+'s';d.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}}
+function final(){
+  confetti();
+  const r=[...S.players].sort((a,b)=>b.score-a.score);
+  const med=['🥇','🥈','🥉'];
+  show(`<h1>🏆 สรุปคะแนน</h1><div class="card list" id="l"></div><button class="btn" id="b">เล่นใหม่</button>`);
+  r.forEach((p,i)=>{const d=document.createElement('div');d.className='row';
+    d.innerHTML=`<span class="medal">${med[i]||(i+1)}</span>${pawn(p.color,26)}<span class="nm">${p.name}</span><span class="pts">${p.score} คะแนน</span>`;$('#l').appendChild(d)});
+  $('#b').onclick=setup;
+}
+/* fullscreen button + resize */
+const E=document.documentElement,rf=E.requestFullscreen||E.webkitRequestFullscreen;
+const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const IEXP='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',ICMP='<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+if(rf){const f=document.createElement('button');f.id='fs';f.title='เต็มหน้าจอ';f.innerHTML=IEXP;
+  f.onclick=()=>{isFs()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):rf.call(E)};
+  document.body.appendChild(f);
+  const ch=()=>{f.innerHTML=isFs()?ICMP:IEXP};
+  document.addEventListener('fullscreenchange',ch);document.addEventListener('webkitfullscreenchange',ch)}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>S.re&&S.re(),150)});
+setup();
+</script>
+</body>
+</html>
